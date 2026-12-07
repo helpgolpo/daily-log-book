@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>দৈনন্দিন লগ বুক — পারসোনাল ডায়েরী</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-alt: #eef1f5;
+      --text: #181a1f;
+      --text-muted: #5a6270;
+      --border: #dcdfe6;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+
+      /* Fluid Typography & Spacing (Desktop Large -> Mobile Normal) */
+      --font-base: clamp(16px, 0.95vw + 12px, 21px);
+      --font-sm: clamp(13px, 0.7vw + 10px, 16px);
+      --font-lg: clamp(19px, 1.25vw + 14px, 26px);
+      --font-xl: clamp(22px, 1.6vw + 16px, 32px);
+      --container-w: clamp(320px, 88vw, 1080px);
+      --pad-card: clamp(14px, 1.8vw, 28px);
+      --gap-main: clamp(14px, 1.6vw, 24px);
+      --radius: 4px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-alt: #22262f;
+      --text: #eceff4;
+      --text-muted: #9aa3b2;
+      --border: #2e3440;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Serif Bengali', Georgia, serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: var(--font-base);
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: clamp(10px, 1vw, 16px) 0;
+    }
+
+    .nav-inner {
+      width: var(--container-w);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: var(--font-lg);
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: clamp(8px, 1vw, 16px);
+    }
+
+    .nav-link {
+      font-size: var(--font-sm);
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+    }
+
+    /* Main Container */
+    .container {
+      width: var(--container-w);
+      margin: clamp(16px, 2vw, 32px) auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-main);
+    }
+
+    /* Lock Screen */
+    #lockScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: clamp(320px, 38vw, 460px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(22px, 2.5vw, 36px);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .lock-box h1 {
+      font-size: var(--font-xl);
+      margin-bottom: 8px;
+    }
+
+    .lock-box p {
+      font-size: var(--font-sm);
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .input-field {
+      width: 100%;
+      font-family: inherit;
+      font-size: var(--font-base);
+      padding: clamp(10px, 1vw, 14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      font-family: inherit;
+      font-size: var(--font-base);
+      font-weight: 600;
+      padding: clamp(10px, 1vw, 14px);
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: var(--font-sm);
+      margin-top: 10px;
+      min-height: 22px;
+    }
+
+    /* Today's Open Notepad */
+    .today-card {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: var(--pad-card);
+      box-shadow: var(--shadow);
+    }
+
+    .today-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .today-title {
+      font-size: var(--font-lg);
+      font-weight: 700;
+    }
+
+    .sync-badge {
+      font-size: var(--font-sm);
+      padding: 2px 10px;
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sync-badge.synced { color: var(--success); }
+    .sync-badge.syncing { color: var(--warning); }
+    .sync-badge.offline { color: var(--danger); }
+
+    .notepad-textarea {
+      width: 100%;
+      min-height: clamp(180px, 26vh, 340px);
+      font-family: 'Noto Serif Bengali', Georgia, serif;
+      font-size: var(--font-base);
+      line-height: 1.75;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      resize: vertical;
+      outline: none;
+    }
+
+    .today-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .btn-save-now {
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 6px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    /* Past Diary Section */
+    .section-label {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.1vw, 16px);
+    }
+
+    .diary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .diary-card-header {
+      padding: clamp(12px, 1.3vw, 20px) var(--pad-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .diary-card-header:hover {
+      background: var(--surface-alt);
+    }
+
+    .card-date-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .card-date {
+      font-weight: 700;
+      font-size: var(--font-base);
+    }
+
+    .card-preview {
+      font-size: var(--font-sm);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70vw;
+    }
+
+    .diary-card.open .card-preview {
+      display: none;
+    }
+
+    .chevron {
+      font-size: var(--font-sm);
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .diary-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .diary-card-body {
+      display: none;
+      padding: 0 var(--pad-card) var(--pad-card);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .diary-card.open .diary-card-body {
+      display: block;
+    }
+
+    /* Load More Button */
+    .load-more-wrap {
+      text-align: center;
+      margin: 10px 0 30px;
+    }
+
+    .btn-load-more {
+      font-family: inherit;
+      font-size: var(--font-base);
+      padding: clamp(10px, 1vw, 14px) clamp(20px, 2.5vw, 34px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-load-more:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lock Screen -->
+  <section id="lockScreen">
+    <div class="lock-box">
+      <h1>দৈনন্দিন লগ বুক</h1>
+      <p>আপনার ব্যক্তিগত ডায়েরী ও নোটপ্যাড আনলক করতে পাসওয়ার্ড দিন</p>
+      <form id="loginForm">
+        <input type="password" id="passwordInput" class="input-field" placeholder="পাসওয়ার্ড লিখুন..." required />
+        <button type="submit" id="loginBtn" class="btn-primary">আনলক করুন</button>
+      </form>
+      <div id="loginError" class="error-msg"></div>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <div id="appWrapper" class="hidden">
+    <header class="navbar">
+      <div class="nav-inner">
+        <a href="#" class="brand">দৈনন্দিন লগ বুক</a>
+
+        <nav class="nav-links" aria-label="Tools Navigation">
+          <a href="#" class="nav-link" target="_blank">সহজ টুলবক্স</a>
+          <a href="#" class="nav-link" target="_blank">স্পেশাল নোট</a>
+          <a href="#" class="nav-link" target="_blank">কপি স্নিপেট</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" class="btn-icon" title="থিম পরিবর্তন">🌓 থিম</button>
+          <button type="button" id="logoutBtn" class="btn-icon" title="লক করুন">🔒 লক</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Today's Open Notepad -->
+      <section class="today-card">
+        <div class="today-header">
+          <div class="today-title" id="todayDateLabel">আজকের ডায়েরী</div>
+          <span id="syncStatus" class="sync-badge synced">সিঙ্ক সম্পন্ন</span>
+        </div>
+        <textarea id="todayNotepad" class="notepad-textarea" placeholder="আজকের জরুরি কাজ, ভাবনা বা মনে রাখার বিষয়গুলো এখানে লিখুন..."></textarea>
+        <div class="today-footer">
+          <button type="button" id="manualSaveBtn" class="btn-save-now">এখনই সেভ করুন</button>
+        </div>
+      </section>
+
+      <!-- Past 20 Days Cards -->
+      <div class="section-label">পূর্ববর্তী দিনসমূহ</div>
+      <section id="historyList" class="history-list"></section>
+
+      <!-- Load More (+10 Days) -->
+      <div class="load-more-wrap">
+        <button type="button" id="loadMoreBtn" class="btn-load-more hidden">আরও দেখুন (+১০ দিন)</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // এখানে আপনার Google Apps Script Web App URL বসান
+    const GAS_WEB_APP_URL = "YOUR_WEB_APP_URL_HERE";
+
+    const STORAGE_KEYS = {
+      PASSWORD: "logbook_auth_pass",
+      CACHE: "logbook_recent_20_cache",
+      DIRTY_DRAFT: "logbook_unsynced_draft",
+      THEME: "logbook_theme"
+    };
+
+    let allLoadedEntries = [];
+    let currentOffset = 0;
+    let hasMoreEntries = false;
+    let isLoadingMore = false;
+    let autoSaveTimer = null;
+
+    // আজকের তারিখ YYYY-MM-DD ফরম্যাটে (লোকাল টাইমজোন অনুযায়ী)
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // তারিখকে বাংলায় সুন্দর করে দেখানোর ফাংশন
+    function formatBanglaDate(dateStr) {
+      try {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        return dateObj.toLocaleDateString("bn-BD", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    // Theme Setup
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(STORAGE_KEYS.THEME, next);
+    });
+
+    // Lock / Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.PASSWORD);
+      location.reload();
+    });
+
+    // Sync Badge Helper
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById("syncStatus");
+      badge.className = `sync-badge ${state}`;
+      badge.textContent = text;
+    }
+
+    // localStorage হালকা রাখার জন্য শুধু লেটেস্ট ২০টি এন্ট্রি সেভ রাখা
+    function saveSlimCache(entries) {
+      const top20 = entries.slice(0, 20);
+      localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(top20));
+    }
+
+    // UI রেন্ডার ফাংশন
+    function renderDiary() {
+      const todayStr = getTodayDateStr();
+      document.getElementById("todayDateLabel").textContent = `আজ • ${formatBanglaDate(todayStr)}`;
+
+      const todayEntry = allLoadedEntries.find(item => item.date === todayStr);
+      const unsynced = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+
+      const notepad = document.getElementById("todayNotepad");
+      if (unsynced && unsynced.date === todayStr) {
+        notepad.value = unsynced.content;
+      } else if (todayEntry && document.activeElement !== notepad) {
+        notepad.value = todayEntry.content;
+      }
+
+      const historyContainer = document.getElementById("historyList");
+      historyContainer.innerHTML = "";
+
+      const pastEntries = allLoadedEntries.filter(item => item.date !== todayStr);
+
+      if (pastEntries.length === 0) {
+        historyContainer.innerHTML = `<p style="color:var(--text-muted); font-size:var(--font-sm);">আগের কোনো দিনের নোট এখনো নেই।</p>`;
+      } else {
+        pastEntries.forEach(entry => {
+          const card = document.createElement("article");
+          card.className = "diary-card";
+
+          const firstLine = (entry.content || "").split("\n").find(l => l.trim() !== "") || "(খালি নোট)";
+
+          card.innerHTML = `
+            <div class="diary-card-header">
+              <div class="card-date-wrap">
+                <span class="card-date">${formatBanglaDate(entry.date)}</span>
+                <span class="card-preview">${escapeHtml(firstLine)}</span>
+              </div>
+              <span class="chevron">▼</span>
+            </div>
+            <div class="diary-card-body">${escapeHtml(entry.content || "")}</div>
+          `;
+
+          card.querySelector(".diary-card-header").addEventListener("click", () => {
+            card.classList.toggle("open");
+          });
+
+          historyContainer.appendChild(card);
+        });
+      }
+
+      const loadMoreBtn = document.getElementById("loadMoreBtn");
+      if (hasMoreEntries) {
+        loadMoreBtn.classList.remove("hidden");
+      } else {
+        loadMoreBtn.classList.add("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Apps Script থেকে ডেটা লোড (প্রথমবার ২০টি, পরে ১০টি করে)
+    async function fetchEntries(offset = 0, limit = 20, append = false) {
+      const password = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+      if (!password) return;
+
+      try {
+        const url = `${GAS_WEB_APP_URL}?action=fetch&password=${encodeURIComponent(password)}&offset=${offset}&limit=${limit}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status === "success") {
+          if (append) {
+            const existingDates = new Set(allLoadedEntries.map(e => e.date));
+            const uniqueNew = data.entries.filter(e => !existingDates.has(e.date));
+            allLoadedEntries = [...allLoadedEntries, ...uniqueNew];
+          } else {
+            allLoadedEntries = data.entries;
+            // শুধু প্রথম ২০টি ক্যাশে রাখা হবে যাতে localStorage ভারী না হয়
+            saveSlimCache(allLoadedEntries);
+          }
+
+          currentOffset = allLoadedEntries.length;
+          hasMoreEntries = data.hasMore;
+          renderDiary();
+        }
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    }
+
+    // Google Sheet-এ ডেটা সিঙ্ক করা
+    async function syncTodayToSheet() {
+      const password = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+      const todayStr = getTodayDateStr();
+      const content = document.getElementById("todayNotepad").value;
+
+      // অফলাইন নিরাপত্তার জন্য লোকাল ড্রাফটে রাখা
+      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: todayStr, content }));
+      setSyncStatus("syncing", "সিঙ্ক হচ্ছে...");
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save",
+            password: password,
+            date: todayStr,
+            content: content
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === "success") {
+          // সিঙ্ক সফল হলে অস্থায়ী ড্রাফট মুছে ফেলা
+          localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
+
+          // লোকাল লিস্ট আপডেট করে টপ ২০ ক্যাশ রিফ্রেশ করা
+          const idx = allLoadedEntries.findIndex(e => e.date === todayStr);
+          if (idx !== -1) {
+            allLoadedEntries[idx].content = content;
+          } else {
+            allLoadedEntries.unshift({ date: todayStr, content: content });
+          }
+          saveSlimCache(allLoadedEntries);
+          setSyncStatus("synced", "সিঙ্ক সম্পন্ন");
+        } else {
+          setSyncStatus("offline", "সিঙ্ক ব্যর্থ");
+        }
+      } catch (err) {
+        setSyncStatus("offline", "অফলাইন (লোকালে সেভ আছে)");
+      }
+    }
+
+    // টাইপ করার সাথে সাথে অটো-ড্রাফট ও ১.২ সেকেন্ড পর অটো-সিঙ্ক
+    document.getElementById("todayNotepad").addEventListener("input", () => {
+      const todayStr = getTodayDateStr();
+      const content = document.getElementById("todayNotepad").value;
+      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: todayStr, content }));
+      setSyncStatus("syncing", "টাইপ হচ্ছে...");
+
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        syncTodayToSheet();
+      }, 1200);
+    });
+
+    document.getElementById("manualSaveBtn").addEventListener("click", () => {
+      clearTimeout(autoSaveTimer);
+      syncTodayToSheet();
+    });
+
+    // Load More বাটন (+১০ দিন)
+    document.getElementById("loadMoreBtn").addEventListener("click", async () => {
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+      const btn = document.getElementById("loadMoreBtn");
+      btn.textContent = "লোড হচ্ছে...";
+
+      await fetchEntries(currentOffset, 10, true);
+
+      btn.textContent = "আরও দেখুন (+১০ দিন)";
+      isLoadingMore = false;
+    });
+
+    // অনলাইনে ফিরলে যদি কোনো আনসিঙ্কড ড্রাফট থাকে তবে অটো সিঙ্ক হবে
+    window.addEventListener("online", () => {
+      if (localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT)) {
+        syncTodayToSheet();
+      }
+    });
+
+    // লগইন হ্যান্ডলার
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("passwordInput").value.trim();
+      const btn = document.getElementById("loginBtn");
+      const errEl = document.getElementById("loginError");
+
+      btn.disabled = true;
+      btn.textContent = "যাচাই হচ্ছে...";
+      errEl.textContent = "";
+
+      try {
+        const url = `${GAS_WEB_APP_URL}?action=login&password=${encodeURIComponent(pass)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status === "success") {
+          localStorage.setItem(STORAGE_KEYS.PASSWORD, pass);
+          startApp();
+        } else {
+          errEl.textContent = data.message || "ভুল পাসওয়ার্ড!";
+        }
+      } catch (err) {
+        errEl.textContent = "সার্ভারের সাথে সংযোগ করা যাচ্ছে না। URL চেক করুন।";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "আনলক করুন";
+      }
+    });
+
+    // অ্যাপ চালু করার ফাংশন
+    async function startApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appWrapper").classList.remove("hidden");
+
+      // প্রথমে ক্যাশ থেকে ইনস্ট্যান্ট দেখানো
+      const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE) || "[]");
+      if (cached.length > 0) {
+        allLoadedEntries = cached;
+        renderDiary();
+      }
+
+      // যদি আগে অফলাইনে লেখা কোনো ড্রাফট থেকে থাকে, আগে সেটি সিঙ্ক করা
+      if (localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) && navigator.onLine) {
+        await syncTodayToSheet();
+      }
+
+      // ব্যাকগ্রাউন্ডে শিট থেকে সর্বশেষ ২০ দিনের ডেটা আনা
+      await fetchEntries(0, 20, false);
+    }
+
+    // পেইজ লোড ইনিশিয়ালাইজেশন
+    initTheme();
+    if (localStorage.getItem(STORAGE_KEYS.PASSWORD)) {
+      startApp();
+    }
+  </script>
+</body>
+</html>
