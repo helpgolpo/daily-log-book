@@ -490,9 +490,10 @@
         <a href="#" class="brand">দৈনন্দিন লগ বুক</a>
 
         <nav class="nav-links" aria-label="Tools Navigation">
-          <a href="#" class="nav-link" target="_blank">সহজ টুলবক্স</a>
+          <a href="https://toyobenam.github.io/toolbox/" class="nav-link" target="_blank">সহজ টুলবক্স</a>
           <a href="#" class="nav-link" target="_blank">স্পেশাল নোট</a>
-          <a href="#" class="nav-link" target="_blank">কপি স্নিপেট</a>
+          <a href="https://helpgolpo.github.io/special-copy-snippet/" class="nav-link" target="_blank">কপি স্নিপেট</a>
+          <a href="https://remixfiles.github.io/nahid-copy-snippet/" class="nav-link" target="_blank">নাহিদ স্নিপেট</a>
         </nav>
 
         <div class="nav-actions">
@@ -551,6 +552,7 @@
     let isLoadingMore = false;
     let isSearchMode = false;
     let activeDateStr = getTodayDateStr();
+    const expandedDates = new Set();
 
     // আজকের তারিখ YYYY-MM-DD ফরম্যাটে (লোকাল টাইমজোন অনুযায়ী)
     function getTodayDateStr() {
@@ -644,7 +646,7 @@
       } else {
         listToShow.forEach(entry => {
           const card = document.createElement("article");
-          card.className = "diary-card";
+          card.className = expandedDates.has(entry.date) ? "diary-card open" : "diary-card";
 
           const trimmed = (entry.content || "").trim();
           const firstLine = trimmed
@@ -664,7 +666,12 @@
           `;
 
           card.querySelector(".diary-card-header").addEventListener("click", () => {
-            card.classList.toggle("open");
+            const isOpen = card.classList.toggle("open");
+            if (isOpen) {
+              expandedDates.add(entry.date);
+            } else {
+              expandedDates.delete(entry.date);
+            }
           });
 
           historyContainer.appendChild(card);
@@ -822,6 +829,7 @@
 
         activeDateStr = currentDay;
         document.getElementById("todayNotepad").value = "";
+        await syncDateToSheet(activeDateStr, "");
         setSyncStatus("synced", "নতুন দিন শুরু");
         await fetchEntries(0, 20, false);
       }
