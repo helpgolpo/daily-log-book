@@ -221,6 +221,70 @@
       min-height: 22px;
     }
 
+    /* Top Search Bar */
+    .search-bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(10px, 1.2vw, 16px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .search-input {
+      flex: 1 1 200px;
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-days-input {
+      width: clamp(105px, 14vw, 150px);
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus,
+    .search-days-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-search {
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .btn-search-clear {
+      font-family: inherit;
+      font-size: var(--font-sm);
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
     /* Today's Open Notepad */
     .today-card {
       background: var(--surface);
@@ -439,8 +503,16 @@
     </header>
 
     <main class="container">
+      <!-- Top Search Bar -->
+      <form id="searchForm" class="search-bar-card">
+        <input type="text" id="searchQueryInput" class="search-input" placeholder="ডায়েরীতে খুঁজুন..." />
+        <input type="number" id="searchDaysInput" class="search-days-input" value="30" min="1" placeholder="সব দিন" title="দিনসংখ্যা লিখুন (ফাঁকা রাখলে সব দিন সার্চ হবে)" />
+        <button type="submit" id="searchBtn" class="btn-search">সার্চ</button>
+        <button type="button" id="clearSearchBtn" class="btn-search-clear hidden">রিসেট</button>
+      </form>
+
       <!-- Today's Open Notepad -->
-      <section class="today-card">
+      <section id="todaySection" class="today-card">
         <div class="today-header">
           <div class="today-title" id="todayDateLabel">আজকের ডায়েরী</div>
           <span id="syncStatus" class="sync-badge synced">সিঙ্ক সম্পন্ন</span>
@@ -477,7 +549,8 @@
     let currentOffset = 0;
     let hasMoreEntries = false;
     let isLoadingMore = false;
-    let autoSaveTimer = null;
+    let isSearchMode = false;
+    let activeDateStr = getTodayDateStr();
 
     // আজকের তারিখ YYYY-MM-DD ফরম্যাটে (লোকাল টাইমজোন অনুযায়ী)
     function getTodayDateStr() {
@@ -488,16 +561,15 @@
       return `${y}-${m}-${d}`;
     }
 
-    // তারিখকে বাংলায় সুন্দর করে দেখানোর ফাংশন
+    // তারিখকে "৭ সেপ্টেম্বর, ২০২৬" ফরম্যাটে দেখানোর ফাংশন
     function formatBanglaDate(dateStr) {
       try {
         const [y, m, d] = dateStr.split("-").map(Number);
         const dateObj = new Date(y, m - 1, d);
         return dateObj.toLocaleDateString("bn-BD", {
-          weekday: "long",
-          year: "numeric",
+          day: "numeric",
           month: "long",
-          day: "numeric"
+          year: "numeric"
         });
       } catch {
         return dateStr;
@@ -538,32 +610,47 @@
 
     // UI রেন্ডার ফাংশন
     function renderDiary() {
-      const todayStr = getTodayDateStr();
-      document.getElementById("todayDateLabel").textContent = `আজ • ${formatBanglaDate(todayStr)}`;
+      const todayStr = activeDateStr;
+      const todaySection = document.getElementById("todaySection");
 
-      const todayEntry = allLoadedEntries.find(item => item.date === todayStr);
-      const unsynced = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+      if (isSearchMode) {
+        todaySection.classList.add("hidden");
+      } else {
+        todaySection.classList.remove("hidden");
+        document.getElementById("todayDateLabel").textContent = formatBanglaDate(todayStr);
 
-      const notepad = document.getElementById("todayNotepad");
-      if (unsynced && unsynced.date === todayStr) {
-        notepad.value = unsynced.content;
-      } else if (todayEntry && document.activeElement !== notepad) {
-        notepad.value = todayEntry.content;
+        const todayEntry = allLoadedEntries.find(item => item.date === todayStr);
+        const unsynced = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+
+        const notepad = document.getElementById("todayNotepad");
+        if (unsynced && unsynced.date === todayStr) {
+          notepad.value = unsynced.content;
+        } else if (todayEntry) {
+          notepad.value = todayEntry.content;
+        } else {
+          notepad.value = "";
+        }
       }
 
       const historyContainer = document.getElementById("historyList");
       historyContainer.innerHTML = "";
 
-      const pastEntries = allLoadedEntries.filter(item => item.date !== todayStr);
+      const listToShow = isSearchMode
+        ? allLoadedEntries
+        : allLoadedEntries.filter(item => item.date !== todayStr);
 
-      if (pastEntries.length === 0) {
-        historyContainer.innerHTML = `<p style="color:var(--text-muted); font-size:var(--font-sm);">আগের কোনো দিনের নোট এখনো নেই।</p>`;
+      if (listToShow.length === 0) {
+        historyContainer.innerHTML = `<p style="color:var(--text-muted); font-size:var(--font-sm);">কোনো কার্ড পাওয়া যায়নি।</p>`;
       } else {
-        pastEntries.forEach(entry => {
+        listToShow.forEach(entry => {
           const card = document.createElement("article");
           card.className = "diary-card";
 
-          const firstLine = (entry.content || "").split("\n").find(l => l.trim() !== "") || "(খালি নোট)";
+          const trimmed = (entry.content || "").trim();
+          const firstLine = trimmed
+            ? trimmed.split("\n").find(l => l.trim() !== "")
+            : "(ফাঁকা দিন)";
+          const bodyText = trimmed ? entry.content : "এই দিনে কোনো নোট লেখা হয়নি।";
 
           card.innerHTML = `
             <div class="diary-card-header">
@@ -573,7 +660,7 @@
               </div>
               <span class="chevron">▼</span>
             </div>
-            <div class="diary-card-body">${escapeHtml(entry.content || "")}</div>
+            <div class="diary-card-body">${escapeHtml(bodyText)}</div>
           `;
 
           card.querySelector(".diary-card-header").addEventListener("click", () => {
@@ -585,7 +672,7 @@
       }
 
       const loadMoreBtn = document.getElementById("loadMoreBtn");
-      if (hasMoreEntries) {
+      if (hasMoreEntries && !isSearchMode) {
         loadMoreBtn.classList.remove("hidden");
       } else {
         loadMoreBtn.classList.add("hidden");
@@ -605,7 +692,8 @@
       if (!password) return;
 
       try {
-        const url = `${GAS_WEB_APP_URL}?action=fetch&password=${encodeURIComponent(password)}&offset=${offset}&limit=${limit}`;
+        const todayStr = activeDateStr;
+        const url = `${GAS_WEB_APP_URL}?action=fetch&password=${encodeURIComponent(password)}&offset=${offset}&limit=${limit}&today=${encodeURIComponent(todayStr)}`;
         const res = await fetch(url);
         const data = await res.json();
 
@@ -616,7 +704,6 @@
             allLoadedEntries = [...allLoadedEntries, ...uniqueNew];
           } else {
             allLoadedEntries = data.entries;
-            // শুধু প্রথম ২০টি ক্যাশে রাখা হবে যাতে localStorage ভারী না হয়
             saveSlimCache(allLoadedEntries);
           }
 
@@ -629,15 +716,14 @@
       }
     }
 
-    // Google Sheet-এ ডেটা সিঙ্ক করা
-    async function syncTodayToSheet() {
+    // Google Sheet-এ ডেটা সিঙ্ক করা (শুধুমাত্র সেভ বাটন বা রাত ১২টার রোলওভারে)
+    async function syncDateToSheet(targetDate, content) {
       const password = localStorage.getItem(STORAGE_KEYS.PASSWORD);
-      const todayStr = getTodayDateStr();
-      const content = document.getElementById("todayNotepad").value;
+      const saveBtn = document.getElementById("manualSaveBtn");
 
-      // অফলাইন নিরাপত্তার জন্য লোকাল ড্রাফটে রাখা
-      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: todayStr, content }));
+      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: targetDate, content }));
       setSyncStatus("syncing", "সিঙ্ক হচ্ছে...");
+      saveBtn.disabled = true;
 
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
@@ -646,22 +732,20 @@
           body: JSON.stringify({
             action: "save",
             password: password,
-            date: todayStr,
+            date: targetDate,
             content: content
           })
         });
 
         const data = await res.json();
         if (data.status === "success") {
-          // সিঙ্ক সফল হলে অস্থায়ী ড্রাফট মুছে ফেলা
           localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
 
-          // লোকাল লিস্ট আপডেট করে টপ ২০ ক্যাশ রিফ্রেশ করা
-          const idx = allLoadedEntries.findIndex(e => e.date === todayStr);
+          const idx = allLoadedEntries.findIndex(e => e.date === targetDate);
           if (idx !== -1) {
             allLoadedEntries[idx].content = content;
           } else {
-            allLoadedEntries.unshift({ date: todayStr, content: content });
+            allLoadedEntries.unshift({ date: targetDate, content: content });
           }
           saveSlimCache(allLoadedEntries);
           setSyncStatus("synced", "সিঙ্ক সম্পন্ন");
@@ -670,26 +754,78 @@
         }
       } catch (err) {
         setSyncStatus("offline", "অফলাইন (লোকালে সেভ আছে)");
+      } finally {
+        saveBtn.disabled = false;
       }
     }
 
-    // টাইপ করার সাথে সাথে অটো-ড্রাফট ও ১.২ সেকেন্ড পর অটো-সিঙ্ক
+    // টাইপ করার সময় রিয়েল-টাইম সিঙ্ক হবে না, শুধু লোকাল ড্রাফট সেভ থাকবে
     document.getElementById("todayNotepad").addEventListener("input", () => {
-      const todayStr = getTodayDateStr();
       const content = document.getElementById("todayNotepad").value;
-      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: todayStr, content }));
-      setSyncStatus("syncing", "টাইপ হচ্ছে...");
-
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        syncTodayToSheet();
-      }, 1200);
+      localStorage.setItem(STORAGE_KEYS.DIRTY_DRAFT, JSON.stringify({ date: activeDateStr, content }));
+      setSyncStatus("syncing", "সেভ করা হয়নি (ড্রাফট)");
     });
 
+    // সেভ বাটন চাপলে সিঙ্ক হবে
     document.getElementById("manualSaveBtn").addEventListener("click", () => {
-      clearTimeout(autoSaveTimer);
-      syncTodayToSheet();
+      const content = document.getElementById("todayNotepad").value;
+      syncDateToSheet(activeDateStr, content);
     });
+
+    // সার্চ হ্যান্ডলার (ডিফল্ট ৩০ দিন, কাস্টম দিন বা ফাঁকা রাখলে সব দিন)
+    document.getElementById("searchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+      const q = document.getElementById("searchQueryInput").value.trim();
+      const days = document.getElementById("searchDaysInput").value.trim();
+      const searchBtn = document.getElementById("searchBtn");
+
+      searchBtn.disabled = true;
+      searchBtn.textContent = "খোঁজা হচ্ছে...";
+
+      try {
+        const url = `${GAS_WEB_APP_URL}?action=search&password=${encodeURIComponent(password)}&q=${encodeURIComponent(q)}&days=${encodeURIComponent(days)}&today=${encodeURIComponent(activeDateStr)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status === "success") {
+          isSearchMode = true;
+          allLoadedEntries = data.entries;
+          document.getElementById("clearSearchBtn").classList.remove("hidden");
+          renderDiary();
+        }
+      } catch (err) {
+        console.error("Search error:", err);
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "সার্চ";
+      }
+    });
+
+    // সার্চ রিসেট বাটন
+    document.getElementById("clearSearchBtn").addEventListener("click", async () => {
+      isSearchMode = false;
+      document.getElementById("searchQueryInput").value = "";
+      document.getElementById("searchDaysInput").value = "30";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      await fetchEntries(0, 20, false);
+    });
+
+    // রাত ১২টার পর তারিখ পরিবর্তন হলে অটো-সেভ ও নতুন দিনের বক্স চালু করার চেকার
+    setInterval(async () => {
+      const currentDay = getTodayDateStr();
+      if (currentDay !== activeDateStr) {
+        const previousDay = activeDateStr;
+        const previousContent = document.getElementById("todayNotepad").value;
+
+        await syncDateToSheet(previousDay, previousContent);
+
+        activeDateStr = currentDay;
+        document.getElementById("todayNotepad").value = "";
+        setSyncStatus("synced", "নতুন দিন শুরু");
+        await fetchEntries(0, 20, false);
+      }
+    }, 30000);
 
     // Load More বাটন (+১০ দিন)
     document.getElementById("loadMoreBtn").addEventListener("click", async () => {
@@ -706,8 +842,9 @@
 
     // অনলাইনে ফিরলে যদি কোনো আনসিঙ্কড ড্রাফট থাকে তবে অটো সিঙ্ক হবে
     window.addEventListener("online", () => {
-      if (localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT)) {
-        syncTodayToSheet();
+      const draft = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+      if (draft) {
+        syncDateToSheet(draft.date, draft.content);
       }
     });
 
@@ -753,9 +890,10 @@
         renderDiary();
       }
 
-      // যদি আগে অফলাইনে লেখা কোনো ড্রাফট থেকে থাকে, আগে সেটি সিঙ্ক করা
-      if (localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) && navigator.onLine) {
-        await syncTodayToSheet();
+      // আগের দিনের কোনো অসমাপ্ত ড্রাফট থেকে থাকলে তা সিঙ্ক করা
+      const pendingDraft = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+      if (pendingDraft && pendingDraft.date !== activeDateStr && navigator.onLine) {
+        await syncDateToSheet(pendingDraft.date, pendingDraft.content);
       }
 
       // ব্যাকগ্রাউন্ডে শিট থেকে সর্বশেষ ২০ দিনের ডেটা আনা
