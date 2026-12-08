@@ -543,6 +543,7 @@
       PASSWORD: "logbook_auth_pass",
       CACHE: "logbook_recent_20_cache",
       DIRTY_DRAFT: "logbook_unsynced_draft",
+      PENDING: "logbook_pending_saves",
       THEME: "logbook_theme"
     };
 
@@ -818,22 +819,109 @@
       await fetchEntries(0, 20, false);
     });
 
-    // রাত ১২টার পর তারিখ পরিবর্তন হলে অটো-সেভ ও নতুন দিনের বক্স চালু করার চেকার
-    setInterval(async () => {
-      const currentDay = getTodayDateStr();
-      if (currentDay !== activeDateStr) {
-        const previousDay = activeDateStr;
-        const previousContent = document.getElementById("todayNotepad").value;
-
-        await syncDateToSheet(previousDay, previousContent);
-
-        activeDateStr = currentDay;
-        document.getElementById("todayNotepad").value = "";
-        await syncDateToSheet(activeDateStr, "");
-        setSyncStatus("synced", "নতুন দিন শুরু");
-        await fetchEntries(0, 20, false);
+    // আগের দিনের আনসিঙ্কড লেখা তারিখ ধরে লোকালে জমা রাখার হেল্পার
+    function getPending() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING) || "{}");
+      } catch {
+        return {};
       }
-    }, 30000);
+    }
+
+    function setPending(map) {
+      if (Object.keys(map).length === 0) {
+        localStorage.removeItem(STORAGE_KEYS.PENDING);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.PENDING, JSON.stringify(map));
+      }
+    }
+
+    // জমে থাকা আগের দিনের লেখাগুলো একে একে শিটে পাঠানো (সফল হলে লোকাল থেকে মুছবে)
+    let isFlushing = false;
+    async function flushPending() {
+      if (isFlushing || !navigator.onLine) return;
+      const password = localStorage.getItem(STORAGE_KEYS.PASSWORD);
+      if (!password) return;
+
+      isFlushing = true;
+      try {
+        const dates = Object.keys(getPending());
+        for (const date of dates) {
+          const content = getPending()[date];
+          if (content === undefined) continue;
+          try {
+            const res = await fetch(GAS_WEB_APP_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "save", password: password, date: date, content: content })
+            });
+            const data = await res.json();
+            if (data.status === "success") {
+              const map = getPending();
+              delete map[date];
+              setPending(map);
+            }
+          } catch (err) {
+            break;
+          }
+        }
+      } finally {
+        isFlushing = false;
+      }
+    }
+
+    // রাত ১২টার পর তারিখ পরিবর্তন হলে আগের দিন সেভ করে নতুন দিনের বক্স চালু করা
+    let isRollingOver = false;
+    async function checkDayRollover() {
+      if (isRollingOver) return;
+      if (document.getElementById("appWrapper").classList.contains("hidden")) return;
+
+      const currentDay = getTodayDateStr();
+      if (currentDay === activeDateStr) return;
+
+      isRollingOver = true;
+      try {
+        const previousDay = activeDateStr;
+        const notepad = document.getElementById("todayNotepad");
+        const previousContent = notepad.value;
+
+        // আগের দিনের লেখা (ফাঁকা না হলে) আগে লোকালে নিরাপদে জমা রাখা
+        if (previousContent.trim() !== "") {
+          const map = getPending();
+          map[previousDay] = previousContent;
+          setPending(map);
+        }
+
+        // নতুন দিনে সুইচ করা
+        activeDateStr = currentDay;
+        localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
+        notepad.value = "";
+        renderDiary();
+
+        setSyncStatus("syncing", "নতুন দিন শুরু, আগের দিন সিঙ্ক হচ্ছে...");
+        await flushPending();
+
+        if (Object.keys(getPending()).length === 0) {
+          setSyncStatus("synced", "নতুন দিন শুরু");
+        } else {
+          setSyncStatus("offline", "আগের দিন সিঙ্ক বাকি (অনলাইনে এলে হবে)");
+        }
+
+        if (navigator.onLine) {
+          await fetchEntries(0, 20, false);
+        }
+      } finally {
+        isRollingOver = false;
+      }
+    }
+
+    // টাইমার ছাড়াও ট্যাবে ফিরলে বা অ্যাপ জাগলে সাথে সাথে তারিখ চেক হবে
+    setInterval(checkDayRollover, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkDayRollover();
+    });
+    window.addEventListener("focus", checkDayRollover);
+    window.addEventListener("pageshow", checkDayRollover);
 
     // Load More বাটন (+১০ দিন)
     document.getElementById("loadMoreBtn").addEventListener("click", async () => {
@@ -850,6 +938,8 @@
 
     // অনলাইনে ফিরলে যদি কোনো আনসিঙ্কড ড্রাফট থাকে তবে অটো সিঙ্ক হবে
     window.addEventListener("online", () => {
+      flushPending();
+      checkDayRollover();
       const draft = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
       if (draft) {
         syncDateToSheet(draft.date, draft.content);
@@ -900,9 +990,13 @@
 
       // আগের দিনের কোনো অসমাপ্ত ড্রাফট থেকে থাকলে তা সিঙ্ক করা
       const pendingDraft = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
-      if (pendingDraft && pendingDraft.date !== activeDateStr && navigator.onLine) {
-        await syncDateToSheet(pendingDraft.date, pendingDraft.content);
+      if (pendingDraft && pendingDraft.date !== activeDateStr) {
+        const pend = getPending();
+        pend[pendingDraft.date] = pendingDraft.content;
+        setPending(pend);
+        localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
       }
+      await flushPending();
 
       // ব্যাকগ্রাউন্ডে শিট থেকে সর্বশেষ ২০ দিনের ডেটা আনা
       await fetchEntries(0, 20, false);
