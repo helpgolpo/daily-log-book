@@ -1,0 +1,1028 @@
+/* =========================================================
+   ১. ভেরিয়েবল ও রেসপন্সিভ ফন্ট স্কেলিং (Mobile -> Tablet -> PC)
+========================================================= */
+:root {
+  --font-bn: 'Noto Serif Bengali', 'Inter', serif;
+  --font-ui: 'Inter', 'Noto Serif Bengali', sans-serif;
+
+  /* লাইট মোড কালার প্যালেট */
+  --bg-body: #f3f5f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-nav: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-color: #d1d5db;
+  --border-subtle: #e5e7eb;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fef2f2;
+  --success: #059669;
+  --warning: #d97706;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.16);
+
+  /* মোবাইল ডিফল্ট স্কেল (< 640px) */
+  --fs-base: 15px;
+  --fs-hero: 1.55rem;
+  --fs-card-title: 1.05rem;
+  --fs-card-body: 0.96rem;
+  --fs-btn: 0.85rem;
+  --container-max: 100%;
+  --radius-card: 8px;
+  --radius-btn: 6px;
+}
+
+/* ডার্ক মোড কালার প্যালেট */
+[data-theme="dark"] {
+  --bg-body: #0b0f17;
+  --bg-surface: #131a26;
+  --bg-elevated: #1b2434;
+  --bg-nav: #111722;
+  --text-primary: #f3f4f6;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #2d3a4f;
+  --border-subtle: #1e293b;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --danger: #ef4444;
+  --danger-hover: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.65);
+}
+
+/* ট্যাবলেট স্ক্রিন (640px - 1023px): মিডিয়াম সাইজ */
+@media (min-width: 640px) {
+  :root {
+    --fs-base: 16.5px;
+    --fs-hero: 2.05rem;
+    --fs-card-title: 1.18rem;
+    --fs-card-body: 1.04rem;
+    --fs-btn: 0.92rem;
+    --container-max: 860px;
+  }
+}
+
+/* পিসি / ডেস্কটপ স্ক্রিন (>= 1024px): বড় ডিজাইন ও বড় ফন্ট */
+@media (min-width: 1024px) {
+  :root {
+    --fs-base: 18px;
+    --fs-hero: 2.65rem;
+    --fs-card-title: 1.32rem;
+    --fs-card-body: 1.15rem;
+    --fs-btn: 1rem;
+    --container-max: 1120px;
+    --radius-card: 10px;
+  }
+}
+
+/* =========================================================
+   ২. বেস রিসেট ও টাইপোগ্রাফি
+========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--fs-base);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-bn);
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* =========================================================
+   ৩. পাসওয়ার্ড লক স্ক্রিন (Auth Gate)
+========================================================= */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 9999;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 2rem 1.75rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.auth-box h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.auth-box p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.35rem;
+}
+
+#authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+#appPasswordInput {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  background: var(--bg-elevated);
+  outline: none;
+}
+
+#appPasswordInput:focus {
+  border-color: var(--accent);
+}
+
+#authSubmitBtn {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: var(--radius-btn);
+  transition: background 0.2s;
+}
+
+#authSubmitBtn:hover {
+  background: var(--accent-hover);
+}
+
+.auth-error {
+  margin-top: 0.75rem;
+  color: var(--danger);
+  font-size: 0.88rem;
+  min-height: 1.2em;
+}
+
+/* =========================================================
+   ৪. টপ নেভিগেশন বার ও ৩টি হ্যামবার্গার ড্রয়ার স্লাইডার
+========================================================= */
+.top-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-nav);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0.65rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.hamburger-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ham-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.72rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.ham-btn:hover,
+.ham-btn[aria-expanded="true"] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.ham-icon {
+  font-family: var(--font-ui);
+  font-size: 1em;
+}
+
+/* সার্বজনীন সার্চ বক্স */
+.global-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+}
+
+.global-search-wrap input {
+  width: 100%;
+  padding: 0.45rem 2rem 0.45rem 2.1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.global-search-wrap input:focus {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.65rem;
+  font-size: 0.88rem;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.clear-search {
+  position: absolute;
+  right: 0.55rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding: 0.15rem 0.3rem;
+}
+
+/* ডান কোণার কন্ট্রোল ও সিংক বাটন */
+.corner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sync-badge {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.sync-badge.synced {
+  color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.sync-badge.pending {
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.sync-badge.offline {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.icon-btn {
+  width: 2.15rem;
+  height: 2.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spinning {
+  display: inline-block;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* হ্যামবার্গার ড্রয়ার ও বাটন স্লাইডার */
+.nav-drawer {
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.75rem 1rem 0.95rem;
+}
+
+.drawer-header {
+  max-width: var(--container-max);
+  margin: 0 auto 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.close-drawer-btn {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.close-drawer-btn:hover {
+  background: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.drawer-slider {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+  scrollbar-width: thin;
+}
+
+.slider-link-btn {
+  flex: 0 0 auto;
+  text-decoration: none;
+  padding: 0.55rem 1.05rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.slider-link-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   ৫. মেইন কন্টেইনার ও ব্র্যান্ড হেডার
+========================================================= */
+.main-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3.5rem;
+}
+
+.brand-hero {
+  text-align: center;
+  padding: 0.85rem 0 1.25rem;
+}
+
+.main-title {
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   ৬. মাল্টি-পেইজ স্লাইডার বার
+========================================================= */
+.page-slider-section {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 0.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.slide-arrow-btn {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-btn);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-arrow-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.page-tabs-track {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.page-tabs-track::-webkit-scrollbar {
+  display: none;
+}
+
+.page-tab-btn {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-btn);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.page-tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.page-manage-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 0.45rem;
+}
+
+.page-action-btn {
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--radius-btn);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.page-action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.page-action-btn.danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* =========================================================
+   ৭. নোটপ্যাড কার্ড সেকশন
+========================================================= */
+.notepad-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1.15rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.notepad-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.note-title-input {
+  flex: 1 1 260px;
+  padding: 0.62rem 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  outline: none;
+}
+
+.note-title-input:focus,
+.note-textarea:focus {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.date-badge {
+  font-size: 0.82rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note-textarea {
+  width: 100%;
+  padding: 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  resize: vertical;
+  line-height: 1.7;
+  outline: none;
+}
+
+.notepad-footer {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.helper-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.notepad-btns {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  padding: 0.58rem 1.2rem;
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+/* =========================================================
+   ৮. পেইজ টুলবার ও পেইজ-ভিত্তিক সার্চ বক্স
+========================================================= */
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.current-page-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.current-page-info h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.count-pill {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.65rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-secondary);
+}
+
+.page-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+}
+
+.page-search-wrap input {
+  width: 100%;
+  padding: 0.5rem 2rem 0.5rem 2.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.page-search-wrap input:focus {
+  border-color: var(--accent);
+}
+
+/* =========================================================
+   ৯. নোট কার্ড গ্রিড ও কার্ড অ্যাকশন বাটনসমূহ
+========================================================= */
+.notes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .notes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+.note-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1.05rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.note-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.note-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.note-card-title {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.page-origin-tag {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.note-card-body {
+  font-size: var(--fs-card-body);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.68;
+  max-height: 11.5em;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 0.9rem;
+}
+
+/* হাইপারলিংক স্টাইল */
+.note-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+  font-weight: 500;
+}
+
+.note-link:hover {
+  color: var(--accent-hover);
+}
+
+.note-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.note-meta-time {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.card-btn {
+  padding: 0.32rem 0.62rem;
+  border-radius: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  transition: all 0.18s;
+}
+
+.card-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card-btn.delete:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* =========================================================
+   ১০. Empty State ও Load More বাটন
+========================================================= */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+}
+
+.load-more-wrap {
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.btn-load-more {
+  padding: 0.72rem 1.75rem;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-btn);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.btn-load-more:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* =========================================================
+   ১১. মডালসমূহ (View, Edit, Secret Delete) ও টোস্ট
+========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 500;
+}
+
+.modal-box {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
+
+.modal-large {
+  max-width: 720px;
+}
+
+.modal-small {
+  max-width: 420px;
+}
+
+.modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.modal-close {
+  font-size: 1.1rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.modal-close:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.modal-meta {
+  padding: 0.5rem 1.25rem;
+  background: var(--bg-elevated);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.view-content-area {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.75;
+  font-size: var(--fs-card-body);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: var(--text-secondary);
+}
+
+.modal-input,
+.modal-textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  margin-bottom: 1rem;
+  outline: none;
+}
+
+.modal-input:focus,
+.modal-textarea:focus {
+  border-color: var(--accent);
+}
+
+.secret-input {
+  text-align: center;
+  letter-spacing: 0.25em;
+  font-weight: 700;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.delete-msg {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.modal-footer {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  background: var(--bg-elevated);
+}
+
+/* টোস্ট নোটিফিকেশন */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: #111827;
+  color: #ffffff;
+  padding: 0.72rem 1.2rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  border-left: 4px solid var(--accent);
+}
+
+[data-theme="dark"] .toast {
+  background: #1e293b;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+}
