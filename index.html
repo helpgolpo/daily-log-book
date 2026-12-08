@@ -638,9 +638,10 @@
       const historyContainer = document.getElementById("historyList");
       historyContainer.innerHTML = "";
 
-      const listToShow = isSearchMode
+      const listToShow = (isSearchMode
         ? allLoadedEntries
-        : allLoadedEntries.filter(item => item.date !== todayStr);
+        : allLoadedEntries.filter(item => item.date !== todayStr)
+      ).filter(item => (item.content || "").trim() !== "");
 
       if (listToShow.length === 0) {
         historyContainer.innerHTML = `<p style="color:var(--text-muted); font-size:var(--font-sm);">কোনো কার্ড পাওয়া যায়নি।</p>`;
@@ -750,13 +751,19 @@
           localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
 
           const idx = allLoadedEntries.findIndex(e => e.date === targetDate);
-          if (idx !== -1) {
+          if (content.trim() === "") {
+            if (idx !== -1) allLoadedEntries.splice(idx, 1);
+          } else if (idx !== -1) {
             allLoadedEntries[idx].content = content;
           } else {
             allLoadedEntries.unshift({ date: targetDate, content: content });
           }
           saveSlimCache(allLoadedEntries);
           setSyncStatus("synced", "সিঙ্ক সম্পন্ন");
+        } else if (data.status === "locked") {
+          localStorage.removeItem(STORAGE_KEYS.DIRTY_DRAFT);
+          setSyncStatus("offline", "এই দিনের নোট লক হয়ে গেছে");
+          await fetchEntries(0, 20, false);
         } else {
           setSyncStatus("offline", "সিঙ্ক ব্যর্থ");
         }
@@ -853,10 +860,10 @@
             const res = await fetch(GAS_WEB_APP_URL, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "save", password: password, date: date, content: content })
+              body: JSON.stringify({ action: "save", password: password, date: date, content: content, final: true })
             });
             const data = await res.json();
-            if (data.status === "success") {
+            if (data.status === "success" || data.status === "locked") {
               const map = getPending();
               delete map[date];
               setPending(map);
@@ -886,7 +893,9 @@
         const previousContent = notepad.value;
 
         // আগের দিনের লেখা (ফাঁকা না হলে) আগে লোকালে নিরাপদে জমা রাখা
-        if (previousContent.trim() !== "") {
+        const dirtyDraft = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIRTY_DRAFT) || "null");
+        const hasDraftForPrev = dirtyDraft && dirtyDraft.date === previousDay;
+        if (hasDraftForPrev) {
           const map = getPending();
           map[previousDay] = previousContent;
           setPending(map);
@@ -916,7 +925,7 @@
     }
 
     // টাইমার ছাড়াও ট্যাবে ফিরলে বা অ্যাপ জাগলে সাথে সাথে তারিখ চেক হবে
-    setInterval(checkDayRollover, 30000);
+    setInterval(checkDayRollover, 5000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) checkDayRollover();
     });
