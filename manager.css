@@ -221,21 +221,75 @@ button {
 .top-navbar {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 120;
   background: var(--bg-nav);
   border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
+}
+
+/* মোবাইল কমপ্যাক্ট বার (ডান পাশে নিচের দিকে তীর বাটন) */
+.mobile-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  min-height: 44px;
+}
+
+.mobile-strip-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mobile-strip-toggle {
+  width: 2.15rem;
+  height: 2.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.mobile-strip-toggle[aria-expanded="true"] #mobileStripArrow {
+  transform: rotate(180deg);
+}
+
+#mobileStripArrow {
+  display: inline-block;
+  transition: transform 0.22s ease;
 }
 
 .nav-inner {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0.65rem 1rem;
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.nav-inner.mobile-open {
+  display: flex;
+}
+
+@media (min-width: 640px) {
+  .mobile-top-strip {
+    display: none;
+  }
+
+  .nav-inner {
+    display: flex;
+    border-top: none;
+  }
 }
 
 .hamburger-group {
@@ -455,37 +509,43 @@ button {
 }
 
 /* =========================================================
-   ৬. মাল্টি-পেইজ স্লাইডার ও ২-লাইনের রেসপন্সিভ পেইজ কন্ট্রোল
+   ৬. ভাসমান (Sticky) মাল্টি-পেইজ স্লাইডার ও ৩-ডট অপশন বার
 ========================================================= */
 .page-slider-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  position: sticky;
+  top: 45px;
+  z-index: 95;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
-  padding: 0.65rem;
-  margin-bottom: 1.25rem;
-  box-shadow: var(--shadow-sm);
+  padding: 0.5rem;
+  margin-bottom: 1.15rem;
+  box-shadow: var(--shadow-md);
 }
 
-/* লাইন ১: বামে ও ডানে স্লাইডার বাটন + মাঝখানে বর্তমান পেইজের নাম (মোবাইল) / ট্যাব ট্র্যাক (ট্যাব ও পিসি) */
+@media (min-width: 640px) {
+  .page-slider-section {
+    top: 56px;
+    padding: 0.55rem 0.65rem;
+  }
+}
+
 .page-switcher-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.42rem;
   width: 100%;
 }
 
 .slide-arrow-btn {
   flex: 0 0 auto;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 2.45rem;
+  height: 2.45rem;
   border-radius: var(--radius-btn);
   background: var(--bg-elevated);
   border: 1.5px solid var(--border-color);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -507,15 +567,15 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.55rem;
-  padding: 0.35rem 0.75rem;
+  gap: 0.45rem;
+  min-height: 2.45rem;
+  padding: 0.3rem 0.6rem;
   background: var(--accent-soft);
   border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: var(--radius-btn);
   color: var(--accent);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
   text-align: center;
   overflow: hidden;
 }
@@ -528,8 +588,8 @@ button {
 
 .page-index-pill {
   flex: 0 0 auto;
-  font-size: 0.74rem;
-  padding: 0.12rem 0.48rem;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
   border-radius: 999px;
   background: var(--bg-surface);
   color: var(--text-secondary);
@@ -563,7 +623,7 @@ button {
 
 .page-tab-btn {
   flex: 0 0 auto;
-  padding: 0.48rem 1rem;
+  padding: 0.46rem 0.95rem;
   border-radius: var(--radius-btn);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -583,51 +643,74 @@ button {
   border-color: var(--accent);
 }
 
-/* লাইন ২: নতুন পেইজ তৈরি, এডিট ও ডিলিট বাটন (মোবাইলে নিচের সারিতে ৩টি সমান টাচ বাটন) */
-.page-manage-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.45rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-subtle);
+/* ৩ ডট অপশন বাটন ও ড্রপডাউন মেনু */
+.page-dots-wrap {
+  position: relative;
+  flex: 0 0 auto;
 }
 
-@media (min-width: 640px) {
-  .page-manage-row {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.55rem;
-  }
-}
-
-.page-action-btn {
-  padding: 0.52rem 0.75rem;
+.page-dots-btn {
+  width: 2.45rem;
+  height: 2.45rem;
   border-radius: var(--radius-btn);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
+  border: 1.5px solid var(--border-color);
+  font-family: var(--font-ui);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.18s;
 }
 
-.page-action-btn.create:hover {
-  background: var(--accent-soft);
+.page-dots-btn:hover,
+.page-dots-btn[aria-expanded="true"] {
+  background: var(--accent);
+  color: #ffffff;
   border-color: var(--accent);
+}
+
+.page-dots-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  min-width: 175px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-lg);
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 150;
+}
+
+.dots-menu-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.58rem 0.78rem;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background-color 0.16s, color 0.16s;
+}
+
+.dots-menu-item.create:hover,
+.dots-menu-item.edit:hover {
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
-.page-action-btn.edit:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.page-action-btn.danger:hover {
-  background: var(--danger-soft);
-  border-color: var(--danger);
+.dots-menu-item.danger {
   color: var(--danger);
+}
+
+.dots-menu-item.danger:hover {
+  background: var(--danger-soft);
 }
 
 /* =========================================================

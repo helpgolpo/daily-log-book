@@ -53,6 +53,9 @@
     dom.authError = document.getElementById('authError');
     dom.appShell = document.getElementById('appShell');
 
+    dom.mobileTopToggleBtn = document.getElementById('mobileTopToggleBtn');
+    dom.navCollapsibleBody = document.getElementById('navCollapsibleBody');
+
     dom.hamButtons = document.querySelectorAll('.ham-btn');
     dom.drawers = document.querySelectorAll('.nav-drawer');
     dom.closeDrawerBtns = document.querySelectorAll('.close-drawer-btn');
@@ -71,6 +74,8 @@
     dom.mobileActivePageName = document.getElementById('mobileActivePageName');
     dom.mobilePageIndexBadge = document.getElementById('mobilePageIndexBadge');
     dom.pageTabsTrack = document.getElementById('pageTabsTrack');
+    dom.pageDotsMenuBtn = document.getElementById('pageDotsMenuBtn');
+    dom.pageDotsDropdown = document.getElementById('pageDotsDropdown');
     dom.addPageBtn = document.getElementById('addPageBtn');
     dom.renamePageBtn = document.getElementById('renamePageBtn');
     dom.deletePageBtn = document.getElementById('deletePageBtn');
@@ -230,14 +235,46 @@
       });
     });
 
+    // মোবাইল টপ বার টগল (▼ বাটনে চাপলে অতিরিক্ত অংশ বের হবে/বন্ধ হবে)
+    if (dom.mobileTopToggleBtn && dom.navCollapsibleBody) {
+      dom.mobileTopToggleBtn.addEventListener('click', () => {
+        const isOpen = dom.navCollapsibleBody.classList.toggle('mobile-open');
+        dom.mobileTopToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        if (!isOpen) {
+          dom.drawers.forEach(d => d.classList.add('hidden'));
+          dom.hamButtons.forEach(b => b.setAttribute('aria-expanded', 'false'));
+        }
+      });
+    }
+
+    // ৩ ডট মেনু টগল ও বাইরে ক্লিক করলে বন্ধ হওয়া
+    if (dom.pageDotsMenuBtn && dom.pageDotsDropdown) {
+      dom.pageDotsMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = dom.pageDotsDropdown.classList.toggle('hidden');
+        dom.pageDotsMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dom.pageDotsDropdown.contains(e.target) && e.target !== dom.pageDotsMenuBtn) {
+          dom.pageDotsDropdown.classList.add('hidden');
+          dom.pageDotsMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
     // ডানে-বামে স্লাইডার বাটনে ক্লিক করলে সরাসরি আগের/পরের শিট পাতা চেঞ্জ হবে
     dom.slideLeftBtn.addEventListener('click', () => stepPage(-1));
     dom.slideRightBtn.addEventListener('click', () => stepPage(1));
 
-    // Page CRUD
-    dom.addPageBtn.addEventListener('click', handleAddPage);
-    dom.renamePageBtn.addEventListener('click', handleRenamePage);
-    dom.deletePageBtn.addEventListener('click', handleDeletePage);
+    // Page CRUD (অপশন ক্লিক করলে ড্রপডাউনও বন্ধ হবে)
+    const closeDotsMenu = () => {
+      dom.pageDotsDropdown?.classList.add('hidden');
+      dom.pageDotsMenuBtn?.setAttribute('aria-expanded', 'false');
+    };
+    dom.addPageBtn.addEventListener('click', () => { closeDotsMenu(); handleAddPage(); });
+    dom.renamePageBtn.addEventListener('click', () => { closeDotsMenu(); handleRenamePage(); });
+    dom.deletePageBtn.addEventListener('click', () => { closeDotsMenu(); handleDeletePage(); });
 
     // Floating "+ নতুন কার্ড" বাটন ও স্লাইড-আপ ড্রয়ার কন্ট্রোল
     dom.openNewCardFab.addEventListener('click', openNewCardSheet);
