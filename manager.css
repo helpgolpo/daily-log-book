@@ -1050,49 +1050,49 @@ button {
 ========================================================= */
 /* ০: হালকা লাল (Soft Red / Rose) */
 .note-card.card-tone-0 {
-  --card-bg: #fff1f2;
+  --card-bg: #ffd4d7;
   --card-border: #fecdd3;
   --card-divider: rgba(225, 29, 72, 0.14);
 }
 /* ১: হালকা কমলা (Soft Orange / Peach) */
 .note-card.card-tone-1 {
-  --card-bg: #fff7ed;
+  --card-bg: #ffe7c9;
   --card-border: #fed7aa;
   --card-divider: rgba(234, 88, 12, 0.14);
 }
 /* ২: হালকা বাদামী (Soft Warm Brown / Sand) */
 .note-card.card-tone-2 {
-  --card-bg: #f7f1ea;
+  --card-bg: #f9dec0;
   --card-border: #dfd0be;
   --card-divider: rgba(146, 64, 14, 0.14);
 }
 /* ৩: হালকা হলুদ / অ্যাম্বার (Soft Amber) */
 .note-card.card-tone-3 {
-  --card-bg: #fefce8;
+  --card-bg: #fff9bb;
   --card-border: #fef08a;
   --card-divider: rgba(202, 138, 4, 0.15);
 }
 /* ৪: হালকা সবুজ (Soft Mint / Emerald) */
 .note-card.card-tone-4 {
-  --card-bg: #ecfdf5;
+  --card-bg: #96ffce;
   --card-border: #a7f3d0;
   --card-divider: rgba(5, 150, 105, 0.14);
 }
 /* ৫: হালকা আকাশী নীল (Soft Sky Blue) */
 .note-card.card-tone-5 {
-  --card-bg: #f0f9ff;
+  --card-bg: #aedfff;
   --card-border: #bae6fd;
   --card-divider: rgba(2, 132, 199, 0.14);
 }
 /* ৬: হালকা বেগুনি (Soft Lavender / Purple) */
 .note-card.card-tone-6 {
-  --card-bg: #f5f3ff;
+  --card-bg: #c6baff;
   --card-border: #ddd6fe;
   --card-divider: rgba(124, 58, 237, 0.14);
 }
 /* ৭: হালকা গোলাপি (Soft Pink / Fuchsia) */
 .note-card.card-tone-7 {
-  --card-bg: #fdf2f8;
+  --card-bg: #ffb3dd;
   --card-border: #fbcfe8;
   --card-divider: rgba(219, 39, 119, 0.14);
 }
