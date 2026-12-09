@@ -842,9 +842,19 @@
     dom.loadMoreWrap.classList.toggle('hidden', !hasMoreNotes);
   }
 
+  function getCardColorIndex(noteId) {
+    const str = String(noteId || '');
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return hash % 8;
+  }
+
   function buildNoteCardElement(note, showPageBadge) {
     const card = document.createElement('article');
-    card.className = 'note-card';
+    const toneIdx = getCardColorIndex(note.id);
+    card.className = `note-card card-tone-${toneIdx}`;
     card.dataset.id = note.id;
 
     const pageObj = state.pages.find(p => p.id === note.pageId);
