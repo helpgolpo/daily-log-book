@@ -73,7 +73,7 @@
         </div>
       </div>
 
-      <!-- হ্যামবার্গার ড্রয়ার প্যানেল ১: স্নিপেট লিস্ট (হরিজন্টাল বাটন স্লাইডার) -->
+      <!-- হ্যামবার্গার ড্রয়ার প্যানেল ১: স্নিপেট লিস্ট -->
       <div id="drawer-snippet" class="nav-drawer hidden">
         <div class="drawer-header">
           <span>📌 স্নিপেট লিস্ট</span>
@@ -128,37 +128,35 @@
         <h1 class="main-title">পারসোনাল ম্যানেজার</h1>
       </section>
 
-      <!-- ৪. মাল্টি-পেইজ স্লাইডার বার -->
+      <!-- ৪. মাল্টি-পেইজ নেভিগেশন ও কন্ট্রোল বার -->
       <section class="page-slider-section" aria-label="পেইজ নেভিগেশন">
-        <button type="button" id="slideLeftBtn" class="slide-arrow-btn" title="বামে স্লাইড করুন">◀</button>
-        <div id="pageTabsTrack" class="page-tabs-track">
-          <!-- JS দিয়ে পেইজ বাটনগুলো লোড হবে -->
-        </div>
-        <button type="button" id="slideRightBtn" class="slide-arrow-btn" title="ডানে স্লাইড করুন">▶</button>
-        <div class="page-manage-btns">
-          <button type="button" id="addPageBtn" class="page-action-btn" title="নতুন পেইজ তৈরি করুন">+ পেইজ</button>
-          <button type="button" id="renamePageBtn" class="page-action-btn" title="বর্তমান পেইজের নাম বদলান">✎</button>
-          <button type="button" id="deletePageBtn" class="page-action-btn danger" title="বর্তমান পেইজ ডিলিট করুন">🗑</button>
-        </div>
-      </section>
+        <!-- লাইন ১: বামে ও ডানে স্লাইডার বাটন + মাঝখানে বর্তমান শিট নাম (মোবাইল) ও ট্যাব লিস্ট (ট্যাব/পিসি) -->
+        <div class="page-switcher-row">
+          <button type="button" id="slideLeftBtn" class="slide-arrow-btn" title="আগের পাতায় যান" aria-label="আগের পাতা">◀</button>
 
-      <!-- ৫. নতুন নোট তৈরির নোটপ্যাড সেকশন -->
-      <section class="notepad-card">
-        <div class="notepad-top">
-          <input type="text" id="noteTitleInput" class="note-title-input" placeholder="কার্ডের নাম লিখুন (খালি রাখলে আজকের তারিখ নাম হবে)..." />
-          <span id="liveDatePreview" class="date-badge"></span>
-        </div>
-        <textarea id="noteContentInput" class="note-textarea" rows="5" placeholder="এখানে আপনার নোট, আইডিয়া বা যেকোনো লিংক লিখুন..."></textarea>
-        <div class="notepad-footer">
-          <span class="helper-hint">💡 নোটের ভেতর http/https লিংক দিলে তা সেভের পর ক্লিকেবল হাইপারলিংক হয়ে যাবে।</span>
-          <div class="notepad-btns">
-            <button type="button" id="clearNotepadBtn" class="btn-secondary">ক্লিয়ার</button>
-            <button type="button" id="saveNoteBtn" class="btn-primary">সেইভ করুন</button>
+          <!-- মোবাইল স্ক্রিনে একদম উপরে বর্তমান পাতার নাম দেখাবে -->
+          <div id="mobileActivePageBanner" class="mobile-active-page-banner">
+            <span id="mobileActivePageName">মূল নোটপ্যাড</span>
+            <span id="mobilePageIndexBadge" class="page-index-pill">১/১</span>
           </div>
+
+          <!-- ট্যাবলেট ও পিসিতে সব পাতার স্লাইডার ট্র্যাক -->
+          <div id="pageTabsTrack" class="page-tabs-track">
+            <!-- JS দিয়ে পেইজ বাটনগুলো লোড হবে -->
+          </div>
+
+          <button type="button" id="slideRightBtn" class="slide-arrow-btn" title="পরের পাতায় যান" aria-label="পরের পাতা">▶</button>
+        </div>
+
+        <!-- লাইন ২: নতুন পেইজ তৈরি, এডিট ও ডিলিট বাটন (মোবাইলে নিচের লাইনে সুন্দর টাচ-ফ্রেন্ডলি বাটন) -->
+        <div class="page-manage-row">
+          <button type="button" id="addPageBtn" class="page-action-btn create" title="নতুন পেইজ তৈরি করুন">+ নতুন পেইজ</button>
+          <button type="button" id="renamePageBtn" class="page-action-btn edit" title="বর্তমান পেইজের নাম বদলান">✎ এডিট</button>
+          <button type="button" id="deletePageBtn" class="page-action-btn danger" title="বর্তমান পেইজ ডিলিট করুন">🗑 ডিলিট</button>
         </div>
       </section>
 
-      <!-- ৬. বর্তমান পেইজের নিজস্ব সার্চ বক্স ও কাউন্টার -->
+      <!-- ৫. বর্তমান পেইজের নিজস্ব সার্চ বক্স ও কাউন্টার -->
       <section class="page-toolbar">
         <div class="current-page-info">
           <h2 id="activePageHeading">মূল নোটপ্যাড</h2>
@@ -171,17 +169,17 @@
         </div>
       </section>
 
-      <!-- ৭. নোট কার্ড লিস্ট (সর্বশেষ নোট উপরে, শুরুতে ১০টি) -->
+      <!-- ৬. নোট কার্ড লিস্ট (সর্বশেষ নোট উপরে, শুরুতে ১০টি) -->
       <section id="notesGrid" class="notes-grid" aria-live="polite">
         <!-- JS দিয়ে কার্ড রেন্ডার হবে -->
       </section>
 
       <!-- খালি অবস্থা মেসেজ -->
       <div id="emptyStateBox" class="empty-state hidden">
-        <p>📭 এই পেইজে এখনো কোনো নোট সেইভ করা নেই। উপরের নোটপ্যাডে লিখে সেইভ করুন!</p>
+        <p>📭 এই পেইজে এখনো কোনো নোট সেইভ করা নেই। নিচের <strong>"+ নতুন কার্ড"</strong> বাটনে চাপ দিয়ে নোট লিখুন!</p>
       </div>
 
-      <!-- ৮. Load More বাটন (১০টি করে পুরনো নোট লোড ও সিংক করবে) -->
+      <!-- ৭. Load More বাটন (১০টি করে পুরনো নোট লোড ও সিংক করবে) -->
       <div id="loadMoreWrap" class="load-more-wrap hidden">
         <button type="button" id="loadMoreBtn" class="btn-load-more">
           আরো ১০টি পুরনো নোট দেখুন (Load More)
@@ -189,10 +187,49 @@
       </div>
 
     </main>
+
+    <!-- =========================================================
+         ৮. ডান পাশে নিচের কোণায় ভাসমান "+ নতুন কার্ড" বাটন (FAB)
+    ========================================================== -->
+    <button type="button" id="openNewCardFab" class="fab-new-card" aria-label="নতুন কার্ড তৈরি করুন">
+      <span class="fab-plus">+</span>
+      <span>নতুন কার্ড</span>
+    </button>
+
+    <!-- =========================================================
+         ৯. নিচ থেকে স্লাইড-আপ হওয়া নতুন কার্ড তৈরির নোটপ্যাড ড্রয়ার
+    ========================================================== -->
+    <div id="newCardSheetBackdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+    <section id="newCardSlideSheet" class="slide-up-sheet" role="dialog" aria-modal="true" aria-labelledby="newCardSheetTitle" aria-hidden="true">
+      <div class="sheet-drag-handle" id="closeSheetHandle" title="বন্ধ করুন"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <h3 id="newCardSheetTitle">✍️ নতুন নোট কার্ড</h3>
+          <span id="sheetTargetPageBadge" class="sheet-page-tag">মূল নোটপ্যাড</span>
+        </div>
+        <button type="button" id="closeNewCardSheetBtn" class="modal-close" title="বন্ধ করুন">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="notepad-top">
+          <input type="text" id="noteTitleInput" class="note-title-input" placeholder="কার্ডের নাম লিখুন (খালি রাখলে আজকের তারিখ নাম হবে)..." />
+          <span id="liveDatePreview" class="date-badge"></span>
+        </div>
+        <textarea id="noteContentInput" class="note-textarea" rows="6" placeholder="এখানে আপনার নোট, আইডিয়া বা যেকোনো লিংক লিখুন..."></textarea>
+        <div class="notepad-footer">
+          <span class="helper-hint">💡 http/https লিংক লিখলে তা সেভের পর ক্লিকেবল হাইপারলিংক হয়ে যাবে।</span>
+          <div class="notepad-btns">
+            <button type="button" id="clearNotepadBtn" class="btn-secondary">ক্লিয়ার</button>
+            <button type="button" id="saveNoteBtn" class="btn-primary">সেইভ করুন</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- =========================================================
-       ৩. মডালসমূহ (View, Edit, Delete Secret Code, Page Modal)
+       ১০. মডালসমূহ (View, Edit, Delete Secret Code)
   ========================================================== -->
 
   <!-- ভিউ মডাল -->

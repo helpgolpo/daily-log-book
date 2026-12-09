@@ -1,14 +1,5 @@
 /**
  * পারসোনাল ম্যানেজার - Client Controller (manager.js)
- * Features:
- * - Password Auth & Session Lock
- * - LocalStorage Offline-First Cache + Background Auto Sync Queue
- * - Quota-Saving Pagination (10 cards per load, Load More syncs next 10)
- * - Bangladesh Date Auto-Title (when title is blank)
- * - Auto Hyperlink Detection inside Notes
- * - Secret Code (1136) Delete Protection
- * - Global Search & Per-Page Search
- * - Multi-Page Slider & Management
  */
 
 (() => {
@@ -24,8 +15,8 @@
     THEME: 'pm_theme_v1',
     PAGES: 'pm_pages_v1',
     ACTIVE_PAGE: 'pm_active_page_v1',
-    NOTES_BY_PAGE: 'pm_notes_cache_v1', // { pageId: { notes: [], totalCount: 0, loadedOffset: 10 } }
-    SYNC_QUEUE: 'pm_sync_queue_v1'     // [{ type: 'saveNote'|'deleteNote'|'savePages', payload: ... }]
+    NOTES_BY_PAGE: 'pm_notes_cache_v1',
+    SYNC_QUEUE: 'pm_sync_queue_v1'
   };
 
   // Application State
@@ -33,7 +24,7 @@
     password: '',
     pages: [{ id: 'page_main', name: 'মূল নোটপ্যাড' }],
     activePageId: 'page_main',
-    notesCache: {}, // { [pageId]: { notes: [], totalCount: 0, hasMore: false } }
+    notesCache: {},
     syncQueue: [],
     isSyncing: false,
     pageSearchQuery: '',
@@ -43,7 +34,6 @@
     currentViewingNote: null
   };
 
-  // DOM References
   const dom = {};
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -78,10 +68,20 @@
 
     dom.slideLeftBtn = document.getElementById('slideLeftBtn');
     dom.slideRightBtn = document.getElementById('slideRightBtn');
+    dom.mobileActivePageName = document.getElementById('mobileActivePageName');
+    dom.mobilePageIndexBadge = document.getElementById('mobilePageIndexBadge');
     dom.pageTabsTrack = document.getElementById('pageTabsTrack');
     dom.addPageBtn = document.getElementById('addPageBtn');
     dom.renamePageBtn = document.getElementById('renamePageBtn');
     dom.deletePageBtn = document.getElementById('deletePageBtn');
+
+    // Floating New Card Button & Slide-Up Drawer
+    dom.openNewCardFab = document.getElementById('openNewCardFab');
+    dom.newCardSheetBackdrop = document.getElementById('newCardSheetBackdrop');
+    dom.newCardSlideSheet = document.getElementById('newCardSlideSheet');
+    dom.closeNewCardSheetBtn = document.getElementById('closeNewCardSheetBtn');
+    dom.closeSheetHandle = document.getElementById('closeSheetHandle');
+    dom.sheetTargetPageBadge = document.getElementById('sheetTargetPageBadge');
 
     dom.noteTitleInput = document.getElementById('noteTitleInput');
     dom.liveDatePreview = document.getElementById('liveDatePreview');
@@ -185,7 +185,6 @@
   // ২. ইভেন্ট বাইন্ডিং
   // =========================================================
   function bindEvents() {
-    // Auth Submit
     dom.authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pass = dom.appPasswordInput.value.trim();
@@ -193,32 +192,26 @@
       await unlockWithPassword(pass);
     });
 
-    // Lock App
     dom.lockAppBtn.addEventListener('click', () => {
       sessionStorage.removeItem(LS_KEYS.AUTH_PASS);
       localStorage.removeItem(LS_KEYS.AUTH_PASS);
       state.password = '';
       dom.appPasswordInput.value = '';
+      closeNewCardSheet();
       dom.appShell.classList.add('hidden');
       dom.authGate.classList.remove('hidden');
     });
 
-    // Theme Toggle
     dom.themeToggleBtn.addEventListener('click', toggleTheme);
+    dom.manualSyncBtn.addEventListener('click', () => syncWithServer(true));
 
-    // Manual Sync
-    dom.manualSyncBtn.addEventListener('click', () => {
-      syncWithServer(true);
-    });
-
-    // Hamburger Drawers (3 menus)
+    // ৩টি হ্যামবার্গার ড্রয়ার
     dom.hamButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-drawer');
         const targetDrawer = document.getElementById(targetId);
         const isAlreadyOpen = !targetDrawer.classList.contains('hidden');
 
-        // সব ড্রয়ার বন্ধ করে টগল করা
         dom.drawers.forEach(d => d.classList.add('hidden'));
         dom.hamButtons.forEach(b => b.setAttribute('aria-expanded', 'false'));
 
@@ -237,18 +230,20 @@
       });
     });
 
-    // Page Slider Arrows
-    dom.slideLeftBtn.addEventListener('click', () => {
-      dom.pageTabsTrack.scrollBy({ left: -220, behavior: 'smooth' });
-    });
-    dom.slideRightBtn.addEventListener('click', () => {
-      dom.pageTabsTrack.scrollBy({ left: 220, behavior: 'smooth' });
-    });
+    // ডানে-বামে স্লাইডার বাটনে ক্লিক করলে সরাসরি আগের/পরের শিট পাতা চেঞ্জ হবে
+    dom.slideLeftBtn.addEventListener('click', () => stepPage(-1));
+    dom.slideRightBtn.addEventListener('click', () => stepPage(1));
 
     // Page CRUD
     dom.addPageBtn.addEventListener('click', handleAddPage);
     dom.renamePageBtn.addEventListener('click', handleRenamePage);
     dom.deletePageBtn.addEventListener('click', handleDeletePage);
+
+    // Floating "+ নতুন কার্ড" বাটন ও স্লাইড-আপ ড্রয়ার কন্ট্রোল
+    dom.openNewCardFab.addEventListener('click', openNewCardSheet);
+    dom.closeNewCardSheetBtn.addEventListener('click', closeNewCardSheet);
+    dom.closeSheetHandle.addEventListener('click', closeNewCardSheet);
+    dom.newCardSheetBackdrop.addEventListener('click', closeNewCardSheet);
 
     // Notepad Actions
     dom.saveNoteBtn.addEventListener('click', handleCreateNote);
@@ -271,7 +266,7 @@
       renderNotes();
     });
 
-    // Global Search (সব পেইজের নোট থেকে সার্চ)
+    // Global Search
     let globalSearchTimer = null;
     dom.globalSearchInput.addEventListener('input', (e) => {
       const q = e.target.value.trim();
@@ -284,7 +279,6 @@
         renderNotes();
         return;
       }
-      // প্রথমে লোকাল ক্যাশ থেকে তাৎক্ষণিক রেজাল্ট দেখাবে, তারপর সার্ভার চেক করবে
       runLocalGlobalSearch(state.globalSearchQuery);
       globalSearchTimer = setTimeout(() => {
         runServerGlobalSearch(q);
@@ -299,7 +293,7 @@
       renderNotes();
     });
 
-    // Load More (পরবর্তী ১০টি পুরনো নোট লোড ও সিংক)
+    // Load More
     dom.loadMoreBtn.addEventListener('click', handleLoadMore);
 
     // Modal Close Buttons
@@ -310,7 +304,6 @@
       });
     });
 
-    // Backdrop Click Close
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) {
@@ -319,17 +312,24 @@
       });
     });
 
-    // View Modal Copy
+    // Escape Key closes Slide-up Sheet or Modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeNewCardSheet();
+        closeModal('viewModal');
+        closeModal('editModal');
+        closeModal('deleteModal');
+      }
+    });
+
     dom.viewCopyBtn.addEventListener('click', () => {
       if (state.currentViewingNote) {
         copyTextToClipboard(state.currentViewingNote.content);
       }
     });
 
-    // Edit Modal Save
     dom.updateNoteBtn.addEventListener('click', handleUpdateNote);
 
-    // Secret Code Delete Confirm (1136)
     dom.confirmDeleteBtn.addEventListener('click', handleConfirmDelete);
     dom.secretCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -338,7 +338,6 @@
       }
     });
 
-    // Online/Offline Network Listeners (অফলাইনে সেভ করলে অনলাইনে এলে অটো সিংক)
     window.addEventListener('online', () => {
       showToast('ইন্টারনেট সংযুক্ত হয়েছে। ব্যাকগ্রাউন্ডে সিংক হচ্ছে...');
       syncWithServer(false);
@@ -349,7 +348,36 @@
   }
 
   // =========================================================
-  // ৩. অথেনটিকেশন ও ইনিশিয়াল লোড
+  // ৩. স্লাইড-আপ নতুন কার্ড ড্রয়ার Open/Close
+  // =========================================================
+  function openNewCardSheet() {
+    const activeObj = state.pages.find(p => p.id === state.activePageId) || state.pages[0];
+    if (dom.sheetTargetPageBadge && activeObj) {
+      dom.sheetTargetPageBadge.textContent = activeObj.name;
+    }
+    updateLiveDatePreview();
+    dom.newCardSheetBackdrop.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      dom.newCardSheetBackdrop.classList.add('open');
+      dom.newCardSlideSheet.classList.add('open');
+      dom.newCardSlideSheet.setAttribute('aria-hidden', 'false');
+    });
+    setTimeout(() => dom.noteContentInput.focus(), 220);
+  }
+
+  function closeNewCardSheet() {
+    dom.newCardSlideSheet.classList.remove('open');
+    dom.newCardSlideSheet.setAttribute('aria-hidden', 'true');
+    dom.newCardSheetBackdrop.classList.remove('open');
+    setTimeout(() => {
+      if (!dom.newCardSlideSheet.classList.contains('open')) {
+        dom.newCardSheetBackdrop.classList.add('hidden');
+      }
+    }, 300);
+  }
+
+  // =========================================================
+  // ৪. অথেনটিকেশন ও ইনিশিয়াল লোড
   // =========================================================
   function restoreSession() {
     loadFromLocalStorage();
@@ -359,7 +387,6 @@
       showAppShell();
       renderPageTabs();
       renderNotes();
-      // ব্যাকগ্রাউন্ডে প্রথম ১০টি কার্ড ও পেইজ সিংক করা
       syncWithServer(false);
     }
   }
@@ -405,7 +432,6 @@
       updateSyncBadge('synced', '● সিংকড');
       showToast('সফলভাবে আনলক হয়েছে!');
     } catch (err) {
-      // অফলাইনে থাকলে যদি আগে লগইন করা থাকে
       const cachedPass = localStorage.getItem(LS_KEYS.AUTH_PASS);
       if (cachedPass && cachedPass === password) {
         state.password = password;
@@ -428,22 +454,53 @@
   }
 
   // =========================================================
-  // ৪. মাল্টি-পেইজ ম্যানেজমেন্ট ও স্লাইডার
+  // ৫. মাল্টি-পেইজ ম্যানেজমেন্ট ও ডানে-বামে স্লাইডার সুইচ
   // =========================================================
+  function stepPage(direction) {
+    if (!state.pages || state.pages.length <= 1) {
+      showToast('বর্তমানে ১টি পাতাই রয়েছে। নতুন পাতা যোগ করতে "+ নতুন পেইজ" চাপুন।');
+      return;
+    }
+    const currentIdx = state.pages.findIndex(p => p.id === state.activePageId);
+    const safeIdx = currentIdx === -1 ? 0 : currentIdx;
+    const nextIdx = (safeIdx + direction + state.pages.length) % state.pages.length;
+    switchPage(state.pages[nextIdx].id);
+  }
+
   function renderPageTabs() {
     dom.pageTabsTrack.innerHTML = '';
+    let activeBtnEl = null;
+
     state.pages.forEach(page => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `page-tab-btn ${page.id === state.activePageId ? 'active' : ''}`;
+      const isActive = page.id === state.activePageId;
+      btn.className = `page-tab-btn ${isActive ? 'active' : ''}`;
       btn.textContent = page.name;
       btn.addEventListener('click', () => switchPage(page.id));
       dom.pageTabsTrack.appendChild(btn);
+      if (isActive) activeBtnEl = btn;
     });
 
-    const activeObj = state.pages.find(p => p.id === state.activePageId) || state.pages[0];
+    // ট্যাব ও পিসিতে সক্রিয় ট্যাবটি ভিউয়ের মধ্যে স্ক্রল করে আনা
+    if (activeBtnEl && typeof activeBtnEl.scrollIntoView === 'function') {
+      activeBtnEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    const activeIdx = Math.max(0, state.pages.findIndex(p => p.id === state.activePageId));
+    const activeObj = state.pages[activeIdx] || state.pages[0];
+
     if (activeObj) {
       dom.activePageHeading.textContent = activeObj.name;
+      if (dom.mobileActivePageName) {
+        dom.mobileActivePageName.textContent = activeObj.name;
+      }
+      if (dom.mobilePageIndexBadge) {
+        dom.mobilePageIndexBadge.textContent = `${toBengaliDigits(activeIdx + 1)}/${toBengaliDigits(state.pages.length)}`;
+      }
+      if (dom.sheetTargetPageBadge) {
+        dom.sheetTargetPageBadge.textContent = activeObj.name;
+      }
     }
   }
 
@@ -458,7 +515,6 @@
     renderPageTabs();
     renderNotes();
 
-    // ঐ পেইজের প্রথম ১০টি কার্ড সার্ভার থেকে সিংক করা
     if (navigator.onLine) {
       try {
         setSpinning(true);
@@ -551,7 +607,7 @@
   }
 
   // =========================================================
-  // ৫. নোট তৈরি, এডিট, কপি ও সিক্রেট কোড (1136) ডিলিট
+  // ৬. নোট তৈরি, এডিট, কপি ও সিক্রেট কোড (1136) ডিলিট
   // =========================================================
   function handleCreateNote() {
     const rawTitle = dom.noteTitleInput.value.trim();
@@ -563,7 +619,6 @@
       return;
     }
 
-    // নাম না বসালে আজকের বাংলাদেশের তারিখ নাম হিসেবে সেভ হবে
     const finalTitle = rawTitle || getBangladeshDateTitle();
     const nowTs = Date.now();
     const timeLabel = getBangladeshDateTimeString();
@@ -579,7 +634,6 @@
       pendingSync: true
     };
 
-    // নতুন কার্ড সবার উপরে যোগ হবে (আগেরগুলো ধাপে ধাপে নিচে নামবে)
     const bucket = ensurePageBucket(state.activePageId);
     bucket.notes.unshift(newNote);
     bucket.totalCount = (bucket.totalCount || 0) + 1;
@@ -590,9 +644,9 @@
     enqueueSync({ type: 'saveNote', note: newNote });
     saveToLocalStorage();
     renderNotes();
+    closeNewCardSheet();
     showToast('নোট সেইভ হয়েছে!');
 
-    // অনলাইনে থাকলে সাথে সাথে ব্যাকগ্রাউন্ড সিংক শুরু হবে
     syncWithServer(false);
   }
 
@@ -624,7 +678,6 @@
     }
 
     let targetNote = null;
-    // সব পেইজের ক্যাশ খুঁজে আপডেট করা (যাতে গ্লোবাল সার্চ থেকে এডিট করলেও কাজ করে)
     Object.keys(state.notesCache).forEach(pid => {
       const list = state.notesCache[pid].notes || [];
       const found = list.find(n => n.id === id);
@@ -698,12 +751,11 @@
   }
 
   // =========================================================
-  // ৬. কার্ড রেন্ডারিং, হাইপারলিংক ও Load More (১০টি করে)
+  // ৭. কার্ড রেন্ডারিং, হাইপারলিংক ও Load More
   // =========================================================
   function renderNotes() {
     dom.notesGrid.innerHTML = '';
 
-    // যদি সার্বজনীন সার্চ সক্রিয় থাকে
     if (state.globalSearchQuery) {
       const matches = state.globalSearchResults || [];
       dom.noteCountBadge.textContent = `সার্চ ফলাফল: ${toBengaliDigits(matches.length)}টি`;
@@ -721,11 +773,9 @@
       return;
     }
 
-    // সাধারণ পেইজ ভিউ
     const bucket = ensurePageBucket(state.activePageId);
     let list = bucket.notes || [];
 
-    // বর্তমান পেইজের নিজস্ব সার্চ ফিল্টার
     if (state.pageSearchQuery) {
       list = list.filter(n =>
         (n.title || '').toLowerCase().includes(state.pageSearchQuery) ||
@@ -741,7 +791,7 @@
       dom.emptyStateBox.classList.remove('hidden');
       dom.emptyStateBox.innerHTML = state.pageSearchQuery
         ? `<p>🔎 এই পেইজে "${escapeHtml(state.pageSearchQuery)}" দিয়ে কোনো নোট পাওয়া যায়নি।</p>`
-        : `<p>📭 এই পেইজে এখনো কোনো নোট সেইভ করা নেই। উপরের নোটপ্যাডে লিখে সেইভ করুন!</p>`;
+        : `<p>📭 এই পেইজে এখনো কোনো নোট সেইভ করা নেই। নিচের <strong>"+ নতুন কার্ড"</strong> বাটনে চাপ দিয়ে নোট লিখুন!</p>`;
       dom.loadMoreWrap.classList.add('hidden');
       return;
     }
@@ -751,7 +801,6 @@
       dom.notesGrid.appendChild(buildNoteCardElement(note, false));
     });
 
-    // Load More বাটন দেখানোর লজিক (সার্চ না চললে এবং আরো পুরনো নোট থাকলে)
     const hasMoreNotes = !state.pageSearchQuery && (bucket.hasMore || bucket.notes.length < (bucket.totalCount || 0));
     dom.loadMoreWrap.classList.toggle('hidden', !hasMoreNotes);
   }
@@ -795,7 +844,6 @@
     return card;
   }
 
-  // Load More বাটন চাপলে পরবর্তী ১০টি পুরনো নোট লোড ও সিংক হবে
   async function handleLoadMore() {
     if (!navigator.onLine) {
       showToast('পুরনো নোট লোড করতে ইন্টারনেট সংযোগ প্রয়োজন।');
@@ -841,7 +889,7 @@
   }
 
   // =========================================================
-  // ৭. সার্বজনীন সার্চ (লোকাল + সার্ভার)
+  // ৮. সার্বজনীন সার্চ ও স্মার্ট সিংক ইঞ্জিন
   // =========================================================
   function runLocalGlobalSearch(q) {
     const results = [];
@@ -871,23 +919,16 @@
         query: rawQuery
       });
       if (res.status === 'success' && state.globalSearchQuery === rawQuery.toLowerCase()) {
-        // লোকাল পেন্ডিং ও সার্ভার রেজাল্ট মার্জ
         const map = new Map();
         (state.globalSearchResults || []).forEach(n => map.set(n.id, n));
         (res.notes || []).forEach(n => map.set(n.id, n));
         state.globalSearchResults = Array.from(map.values());
         renderNotes();
       }
-    } catch (e) {
-      // লোকাল রেজাল্ট বহাল থাকবে
-    }
+    } catch (e) {}
   }
 
-  // =========================================================
-  // ৮. স্মার্ট সিংক ইঞ্জিন (প্রথম ১০টি সিংক + অফলাইন কিউ)
-  // =========================================================
   function enqueueSync(job) {
-    // একই নোটের আগের পেন্ডিং সেভ জব থাকলে রিপ্লেস করা
     if (job.type === 'saveNote') {
       state.syncQueue = state.syncQueue.filter(
         item => !(item.type === 'saveNote' && item.note.id === job.note.id)
@@ -909,7 +950,6 @@
     setSpinning(true);
 
     try {
-      // ১. অফলাইন কিউতে থাকা কাজগুলো আগে সার্ভারে পাঠানো
       while (state.syncQueue.length > 0) {
         const job = state.syncQueue[0];
 
@@ -944,7 +984,6 @@
         saveToLocalStorage();
       }
 
-      // ২. বর্তমান পেইজের শুধু প্রথম ১০টি (প্রদর্শিত) কার্ড সিংক করা (API কোটা বাঁচাতে)
       const res = await callApi({
         action: 'init',
         password: state.password,
@@ -978,11 +1017,9 @@
     const serverMap = new Map(serverNotes.map(n => [n.id, n]));
 
     if (resetOlder) {
-      // লোকাল পেন্ডিং নোটগুলো রেখে সার্ভারের প্রথম ১০টি সেট করা
       const pendingLocal = bucket.notes.filter(n => n.pendingSync && !serverMap.has(n.id));
       bucket.notes = [...pendingLocal, ...serverNotes];
     } else {
-      // বিদ্যমান ১০টি কার্ড আপডেট করা ও নিচের Load More করা কার্ডগুলো অক্ষত রাখা
       const olderLoaded = bucket.notes.slice(PAGE_SIZE).filter(n => !serverMap.has(n.id));
       const pendingTop = bucket.notes.slice(0, PAGE_SIZE).filter(n => n.pendingSync && !serverMap.has(n.id));
       bucket.notes = [...pendingTop, ...serverNotes, ...olderLoaded];
@@ -1007,7 +1044,7 @@
   }
 
   // =========================================================
-  // ৯. LocalStorage পারসিস্টেন্স ও ইউটিলিটি ফাংশন
+  // ৯. LocalStorage ও ইউটিলিটি ফাংশন
   // =========================================================
   function saveToLocalStorage() {
     try {
@@ -1015,9 +1052,7 @@
       localStorage.setItem(LS_KEYS.ACTIVE_PAGE, state.activePageId);
       localStorage.setItem(LS_KEYS.NOTES_BY_PAGE, JSON.stringify(state.notesCache));
       localStorage.setItem(LS_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue));
-    } catch (e) {
-      console.warn('LocalStorage full:', e);
-    }
+    } catch (e) {}
   }
 
   function loadFromLocalStorage() {
@@ -1037,9 +1072,7 @@
       if (state.syncQueue.length > 0) {
         updateSyncBadge('pending', `● পেন্ডিং (${toBengaliDigits(state.syncQueue.length)})`);
       }
-    } catch (e) {
-      console.warn('LocalStorage read error:', e);
-    }
+    } catch (e) {}
   }
 
   async function callApi(payload) {
@@ -1071,7 +1104,6 @@
       .replace(/'/g, '&#39;');
   }
 
-  // নোটের ভেতরে থাকা URL-কে নিরাপদভাবে ক্লিকেবল হাইপারলিংকে রূপান্তর
   function linkifySafeHtml(rawText) {
     const escaped = escapeHtml(rawText);
     const urlRegex = /(https?:\/\/[^\s<]+)/g;
